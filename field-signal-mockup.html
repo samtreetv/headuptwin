@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIELD SIGNAL — Exposure, Engineered</title>
+<style>
+  :root{
+    --black:#0a0a0a;
+    --paper:#f3f1ea;
+    --concrete:#1c1b19;
+    --line:#3a3835;
+    --grey:#8b877e;
+    --flash:#ff3b1f;
+    --off:#c9c5b8;
+    --display: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: "Courier New", ui-monospace, Menlo, monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--black);
+    color:var(--paper);
+    font-family:var(--body);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--flash);color:var(--black);}
+
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:1000;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 40px;
+    mix-blend-mode:difference;
+  }
+  .nav-mark{
+    font-family:var(--display);
+    font-weight:900;
+    font-size:20px;
+    letter-spacing:-0.02em;
+    text-transform:uppercase;
+  }
+  .nav-mark span{color:var(--flash);mix-blend-mode:normal;}
+  .nav-links{display:flex;gap:36px;}
+  .nav-links button{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    padding:6px 2px;
+    position:relative;
+    color:var(--paper);
+  }
+  .nav-links button::after{
+    content:"";position:absolute;left:0;bottom:0;width:0;height:1px;
+    background:var(--paper);transition:width .25s ease;
+  }
+  .nav-links button:hover::after,
+  .nav-links button.active::after{width:100%;}
+  .nav-links button.active{color:var(--flash);}
+
+  .nav-cta{
+    font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+    border:1px solid var(--paper);padding:9px 18px;text-transform:uppercase;
+  }
+  .nav-cta:hover{background:var(--paper);color:var(--black);}
+
+  /* ---------- PAGE SWITCH ---------- */
+  .page{display:none;}
+  .page.active{display:block;animation:fadeIn .5s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding:0 40px 60px;
+    position:relative;
+    border-bottom:1px solid var(--line);
+  }
+  .hero-bg{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 85% 15%, rgba(255,59,31,0.18), transparent 45%),
+      repeating-linear-gradient(180deg, transparent, transparent 78px, rgba(255,255,255,0.025) 79px);
+    pointer-events:none;
+  }
+  .hero-eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.2em;
+    color:var(--grey);text-transform:uppercase;margin-top:130px;margin-bottom:24px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .hero-eyebrow::before{content:"";width:8px;height:8px;background:var(--flash);display:inline-block;border-radius:50%;}
+  .hero h1{
+    font-family:var(--display);
+    font-weight:900;
+    font-size:clamp(52px, 9vw, 128px);
+    line-height:0.92;
+    letter-spacing:-0.03em;
+    text-transform:uppercase;
+    max-width:1200px;
+  }
+  .hero h1 em{font-style:normal;color:var(--flash);}
+  .hero-sub{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    margin-top:40px;gap:40px;flex-wrap:wrap;
+  }
+  .hero-copy{max-width:440px;color:var(--off);font-size:16px;line-height:1.6;}
+  .hero-actions{display:flex;gap:16px;flex-shrink:0;}
+  .btn-primary{
+    font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+    background:var(--paper);color:var(--black);padding:16px 28px;
+    transition:transform .2s ease;
+  }
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-ghost{
+    font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+    border:1px solid var(--line);padding:16px 28px;color:var(--paper);
+    transition:border-color .2s ease;
+  }
+  .btn-ghost:hover{border-color:var(--paper);}
+
+  /* ---------- MARQUEE (signature element) ---------- */
+  .marquee{
+    border-bottom:1px solid var(--line);
+    background:var(--concrete);
+    padding:18px 0;
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  .marquee-track{
+    display:inline-block;
+    font-family:var(--display);
+    font-weight:900;
+    font-size:22px;
+    letter-spacing:-0.01em;
+    text-transform:uppercase;
+    color:var(--paper);
+    animation:scroll 26s linear infinite;
+  }
+  .marquee-track span{color:var(--flash);padding:0 18px;}
+  @keyframes scroll{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+
+  /* ---------- LOGO STRIP ---------- */
+  .clients{
+    padding:80px 40px;
+    border-bottom:1px solid var(--line);
+  }
+  .section-label{
+    font-family:var(--mono);font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--grey);margin-bottom:36px;
+    display:flex;align-items:center;gap:14px;
+  }
+  .section-label::after{content:"";flex:1;height:1px;background:var(--line);}
+  .logo-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(180px,1fr));
+  }
+  .logo-cell{
+    padding:34px 20px;
+    border-right:1px solid var(--line);
+    border-top:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--display);font-weight:900;
+    font-size:19px;letter-spacing:-0.01em;text-transform:uppercase;
+    color:var(--grey);
+    filter:grayscale(1);
+    transition:color .25s ease;
+  }
+  .logo-cell:hover{color:var(--paper);}
+  .logo-note{
+    margin-top:18px;font-family:var(--mono);font-size:11px;color:var(--grey);
+    letter-spacing:.05em;
+  }
+
+  /* ---------- ARTIST SLIDER ---------- */
+  .roster{padding:80px 0 100px;border-bottom:1px solid var(--line);}
+  .roster-head{padding:0 40px;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:36px;gap:20px;flex-wrap:wrap;}
+  .roster-head h2{
+    font-family:var(--display);font-weight:900;font-size:clamp(30px,4vw,48px);
+    text-transform:uppercase;letter-spacing:-0.02em;
+  }
+  .roster-hint{font-family:var(--mono);font-size:12px;color:var(--grey);letter-spacing:.08em;text-transform:uppercase;}
+
+  .slider-wrap{position:relative;padding:0 40px;}
+  .slider{
+    display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x proximity;
+    padding-bottom:20px;cursor:grab;
+    scrollbar-width:none;
+  }
+  .slider::-webkit-scrollbar{display:none;}
+  .slider.dragging{cursor:grabbing;}
+  .artist-card{
+    scroll-snap-align:start;
+    flex:0 0 300px;
+    height:400px;
+    position:relative;
+    border:1px solid var(--line);
+    overflow:hidden;
+    background:var(--concrete);
+  }
+  .artist-card .art{
+    position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .artist-card .idx{
+    position:absolute;top:18px;left:18px;
+    font-family:var(--mono);font-size:12px;color:rgba(243,241,234,0.6);
+    letter-spacing:.1em;
+  }
+  .artist-card .genre{
+    position:absolute;top:18px;right:18px;
+    font-family:var(--mono);font-size:10px;color:rgba(243,241,234,0.6);
+    letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(243,241,234,0.3);
+    padding:4px 8px;
+  }
+  .artist-card .meta{
+    position:absolute;bottom:0;left:0;right:0;padding:20px;
+    background:linear-gradient(180deg, transparent, rgba(0,0,0,0.75));
+  }
+  .artist-card .meta h3{
+    font-family:var(--display);font-weight:900;font-size:24px;
+    text-transform:uppercase;letter-spacing:-0.01em;
+  }
+  .artist-card .meta p{
+    font-family:var(--mono);font-size:11px;color:var(--off);margin-top:6px;letter-spacing:.05em;
+  }
+  .artist-card:hover .art{transform:scale(1.04);}
+  .art{transition:transform .5s ease;}
+
+  .slider-controls{display:flex;gap:10px;justify-content:flex-end;padding:20px 40px 0;}
+  .slider-controls button{
+    width:44px;height:44px;border:1px solid var(--line);
+    font-family:var(--mono);font-size:16px;
+    transition:all .2s ease;
+  }
+  .slider-controls button:hover{border-color:var(--paper);background:var(--paper);color:var(--black);}
+
+  /* ---------- SERVICES ---------- */
+  .services{padding:90px 40px;border-bottom:1px solid var(--line);}
+  .service-list{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);margin-top:36px;}
+  .service{background:var(--black);padding:36px 30px;}
+  .service .num{font-family:var(--mono);font-size:12px;color:var(--flash);letter-spacing:.1em;}
+  .service h3{
+    font-family:var(--display);font-weight:900;text-transform:uppercase;
+    font-size:22px;margin:16px 0 12px;letter-spacing:-0.01em;
+  }
+  .service p{color:var(--off);font-size:14px;line-height:1.6;}
+
+  /* ---------- FOOTER CTA ---------- */
+  .foot-cta{
+    padding:120px 40px;text-align:center;border-bottom:1px solid var(--line);
+  }
+  .foot-cta h2{
+    font-family:var(--display);font-weight:900;text-transform:uppercase;
+    font-size:clamp(34px,6vw,72px);letter-spacing:-0.02em;line-height:0.95;
+  }
+  .foot-cta h2 em{font-style:normal;color:var(--flash);}
+  .foot-cta .btn-primary{display:inline-block;margin-top:36px;}
+
+  footer{
+    padding:30px 40px;display:flex;justify-content:space-between;
+    font-family:var(--mono);font-size:11px;color:var(--grey);letter-spacing:.05em;
+    flex-wrap:wrap;gap:10px;
+  }
+
+  /* ---------- GALLERY PAGE ---------- */
+  .page-head{
+    padding:170px 40px 60px;border-bottom:1px solid var(--line);
+  }
+  .page-head .section-label{margin-bottom:22px;}
+  .page-head h1{
+    font-family:var(--display);font-weight:900;text-transform:uppercase;
+    font-size:clamp(40px,7vw,90px);letter-spacing:-0.02em;line-height:0.95;
+  }
+  .filter-row{display:flex;gap:10px;padding:30px 40px 0;flex-wrap:wrap;}
+  .filter-btn{
+    font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    border:1px solid var(--line);padding:10px 18px;color:var(--grey);
+  }
+  .filter-btn.active,.filter-btn:hover{border-color:var(--paper);color:var(--paper);}
+
+  .gallery-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+    margin-top:30px;
+  }
+  .gallery-item{
+    background:var(--concrete);aspect-ratio:4/5;position:relative;overflow:hidden;
+  }
+  .gallery-item .art{position:absolute;inset:0;}
+  .gallery-item .tag{
+    position:absolute;top:16px;left:16px;font-family:var(--mono);font-size:10px;
+    letter-spacing:.1em;text-transform:uppercase;color:rgba(243,241,234,.8);
+    border:1px solid rgba(243,241,234,.3);padding:4px 8px;
+  }
+  .gallery-item .label{
+    position:absolute;bottom:0;left:0;right:0;padding:18px;
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.8));
+  }
+  .gallery-item .label h4{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:17px;}
+  .gallery-item .label p{font-family:var(--mono);font-size:10px;color:var(--off);margin-top:4px;}
+  .gallery-item.wide{grid-column:span 2;}
+
+  /* ---------- CONTACT PAGE ---------- */
+  .contact-wrap{
+    display:grid;grid-template-columns:1.1fr 0.9fr;min-height:calc(100vh - 90px);
+    margin-top:90px;
+  }
+  .contact-left{
+    padding:80px 50px;border-right:1px solid var(--line);
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .contact-left h1{
+    font-family:var(--display);font-weight:900;text-transform:uppercase;
+    font-size:clamp(36px,5vw,64px);letter-spacing:-0.02em;line-height:0.95;
+    max-width:560px;
+  }
+  .contact-left h1 em{font-style:normal;color:var(--flash);}
+  .contact-details{margin-top:60px;}
+  .contact-details .row{
+    display:flex;justify-content:space-between;padding:18px 0;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:12px;letter-spacing:.05em;
+  }
+  .contact-details .row span:first-child{color:var(--grey);text-transform:uppercase;}
+  .contact-right{padding:80px 50px;}
+  .field{margin-bottom:28px;}
+  .field label{
+    display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--grey);margin-bottom:10px;
+  }
+  .field input,.field select,.field textarea{
+    width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);
+    color:var(--paper);font-family:var(--body);font-size:17px;padding:10px 2px;
+    transition:border-color .2s ease;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:none;border-color:var(--flash);
+  }
+  .field textarea{resize:vertical;min-height:90px;}
+  .field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%238b877e'%3E%3Cpath d='M5.5 7.5l4.5 5 4.5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center;}
+  .field select option{background:var(--black);}
+  .submit-btn{
+    margin-top:10px;width:100%;font-family:var(--mono);font-size:13px;letter-spacing:.1em;
+    text-transform:uppercase;background:var(--paper);color:var(--black);padding:18px;
+    transition:transform .2s ease;
+  }
+  .submit-btn:hover{transform:translateY(-2px);}
+  .form-note{margin-top:16px;font-family:var(--mono);font-size:11px;color:var(--grey);display:none;}
+  .form-note.show{display:block;color:var(--flash);}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:860px){
+    .nav-links{display:none;}
+    .service-list{grid-template-columns:1fr;}
+    .gallery-grid{grid-template-columns:repeat(2,1fr);}
+    .gallery-item.wide{grid-column:span 2;}
+    .contact-wrap{grid-template-columns:1fr;}
+    .contact-left{border-right:none;border-bottom:1px solid var(--line);}
+  }
+  @media (max-width:520px){
+    .gallery-grid{grid-template-columns:1fr;}
+    .gallery-item.wide{grid-column:span 1;}
+    .hero{padding:0 20px 40px;}
+    .nav{padding:18px 20px;}
+    .clients,.roster-head,.slider-wrap,.services,.foot-cta,.page-head{padding-left:20px;padding-right:20px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .marquee-track{animation:none;}
+    *{transition:none !important;animation:none !important;}
+  }
+
+  :focus-visible{outline:2px solid var(--flash);outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-mark">FIELD<span>//</span>SIGNAL</div>
+  <div class="nav-links">
+    <button data-page="home" class="active">Home</button>
+    <button data-page="gallery">Gallery</button>
+    <button data-page="contact">Contact</button>
+  </div>
+  <button class="nav-cta" data-page="contact">Start a Campaign</button>
+</nav>
+
+<!-- ============ HOME ============ -->
+<main id="home" class="page active">
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <p class="hero-eyebrow">Full-Service Exposure Engine</p>
+    <h1>Your fans<br>already exist.<br><em>We find them.</em></h1>
+    <div class="hero-sub">
+      <p class="hero-copy">Field Signal builds outreach campaigns for artists and labels with real budget behind them — press placement, playlist and press relationships, and the community infrastructure that turns attention into an audience that stays.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" data-page="contact">Book a Call</button>
+        <button class="btn-ghost" data-page="gallery">See the Work</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      OUTREACH THAT COMPOUNDS <span>&#8226;</span> BOOKING FOR Q3 2026 <span>&#8226;</span> COMMUNITY, NOT JUST CLICKS <span>&#8226;</span> BUDGET IN, AUDIENCE OUT <span>&#8226;</span>
+      OUTREACH THAT COMPOUNDS <span>&#8226;</span> BOOKING FOR Q3 2026 <span>&#8226;</span> COMMUNITY, NOT JUST CLICKS <span>&#8226;</span> BUDGET IN, AUDIENCE OUT <span>&#8226;</span>
+    </div>
+  </div>
+
+  <section class="clients">
+    <p class="section-label">Trusted By Teams At</p>
+    <div class="logo-grid">
+      <div class="logo-cell">Universal</div>
+      <div class="logo-cell">Interscope</div>
+      <div class="logo-cell">IMAX</div>
+      <div class="logo-cell">A24</div>
+      <div class="logo-cell">Atlantic</div>
+      <div class="logo-cell">RCA</div>
+    </div>
+    <p class="logo-note">* Placeholder wordmarks for mockup purposes — swap for real client marks under license.</p>
+  </section>
+
+  <section class="roster">
+    <div class="roster-head">
+      <h2>Current Roster</h2>
+      <p class="roster-hint">Drag to browse — artist pages coming online</p>
+    </div>
+    <div class="slider-wrap">
+      <div class="slider" id="slider">
+        <!-- artist cards injected by JS -->
+      </div>
+    </div>
+    <div class="slider-controls">
+      <button id="prevBtn" aria-label="Scroll left">&#8592;</button>
+      <button id="nextBtn" aria-label="Scroll right">&#8594;</button>
+    </div>
+  </section>
+
+  <section class="services">
+    <p class="section-label">What We Run</p>
+    <div class="service-list">
+      <div class="service">
+        <p class="num">01</p>
+        <h3>Press &amp; Placement</h3>
+        <p>Editorial, blog, and outlet relationships built for consistent coverage — not a single splashy hit that fades in a week.</p>
+      </div>
+      <div class="service">
+        <p class="num">02</p>
+        <h3>Platform Outreach</h3>
+        <p>Playlist, radio, and algorithmic positioning across the platforms your fans are actually already using.</p>
+      </div>
+      <div class="service">
+        <p class="num">03</p>
+        <h3>Community Build</h3>
+        <p>The conversation around the work — comment sections, fan pages, group chats — engineered and sustained, not left to chance.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="foot-cta">
+    <h2>Budget ready?<br><em>Let's put it to work.</em></h2>
+    <button class="btn-primary" data-page="contact">Start a Campaign</button>
+  </section>
+
+  <footer>
+    <span>&copy; 2026 Field Signal. All rights reserved.</span>
+    <span>NEW YORK &#8226; LOS ANGELES &#8226; ATLANTA</span>
+  </footer>
+</main>
+
+<!-- ============ GALLERY ============ -->
+<main id="gallery" class="page">
+  <div class="page-head">
+    <p class="section-label">Selected Work</p>
+    <h1>The Gallery</h1>
+  </div>
+  <div class="filter-row">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="music">Music</button>
+    <button class="filter-btn" data-filter="culture">Culture</button>
+    <button class="filter-btn" data-filter="brand">Brand</button>
+  </div>
+  <div class="gallery-grid" id="galleryGrid">
+    <!-- gallery items injected by JS -->
+  </div>
+  <footer>
+    <span>&copy; 2026 Field Signal. All rights reserved.</span>
+    <span>NEW YORK &#8226; LOS ANGELES &#8226; ATLANTA</span>
+  </footer>
+</main>
+
+<!-- ============ CONTACT ============ -->
+<main id="contact" class="page">
+  <div class="contact-wrap">
+    <div class="contact-left">
+      <div>
+        <p class="section-label" style="margin-bottom:22px;">Get In Touch</p>
+        <h1>Tell us about<br>the roster.<br><em>We'll tell you<br>how far it goes.</em></h1>
+      </div>
+      <div class="contact-details">
+        <div class="row"><span>Email</span><span>bookings@fieldsignal.co</span></div>
+        <div class="row"><span>Phone</span><span>+1 (212) 555-0199</span></div>
+        <div class="row"><span>Studio</span><span>New York, NY</span></div>
+        <div class="row"><span>Response Time</span><span>1–2 business days</span></div>
+      </div>
+    </div>
+    <div class="contact-right">
+      <form id="contactForm">
+        <div class="field">
+          <label for="cName">Full name</label>
+          <input id="cName" type="text" required placeholder="Your name">
+        </div>
+        <div class="field">
+          <label for="cCompany">Label / company</label>
+          <input id="cCompany" type="text" placeholder="Who you're representing">
+        </div>
+        <div class="field">
+          <label for="cEmail">Email</label>
+          <input id="cEmail" type="email" required placeholder="you@company.com">
+        </div>
+        <div class="field">
+          <label for="cBudget">Estimated campaign budget</label>
+          <select id="cBudget">
+            <option>$2,500 – $5,000</option>
+            <option>$5,000 – $15,000</option>
+            <option>$15,000 – $50,000</option>
+            <option>$50,000+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cMessage">What are you looking to reach?</label>
+          <textarea id="cMessage" placeholder="Tell us about the artist, the timeline, the goal."></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Send Inquiry</button>
+        <p class="form-note" id="formNote">Sent — this is a mockup, so nothing actually went anywhere. Wire this up to your backend of choice.</p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  // ---------- PAGE NAV ----------
+  const pages = document.querySelectorAll('.page');
+  const navButtons = document.querySelectorAll('[data-page]');
+
+  function goTo(pageId){
+    pages.forEach(p => p.classList.toggle('active', p.id === pageId));
+    document.querySelectorAll('.nav-links button').forEach(b=>{
+      b.classList.toggle('active', b.dataset.page === pageId);
+    });
+    window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+    history.replaceState(null, '', '#' + pageId);
+  }
+
+  navButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=> goTo(btn.dataset.page));
+  });
+
+  const initial = location.hash.replace('#','');
+  if(['home','gallery','contact'].includes(initial)) goTo(initial);
+
+  // ---------- ARTIST DATA ----------
+  const artists = [
+    {name:"Novaline", genre:"R&B / Alt", grad:"linear-gradient(155deg,#ff3b1f,#3a1c14)"},
+    {name:"Kilo Static", genre:"Hip-Hop", grad:"linear-gradient(155deg,#2b2b2b,#0a0a0a)"},
+    {name:"Marrow", genre:"Indie Rock", grad:"linear-gradient(155deg,#c9c5b8,#3a3835)"},
+    {name:"Devane", genre:"Pop", grad:"linear-gradient(155deg,#ff3b1f,#8b877e)"},
+    {name:"Low Season", genre:"Electronic", grad:"linear-gradient(155deg,#1c1b19,#3a1c14)"},
+    {name:"Aftertone", genre:"Neo-Soul", grad:"linear-gradient(155deg,#3a3835,#0a0a0a)"},
+    {name:"Vantablk", genre:"Experimental", grad:"linear-gradient(155deg,#0a0a0a,#ff3b1f)"},
+    {name:"Salt Circuit", genre:"Hip-Hop / Prod", grad:"linear-gradient(155deg,#8b877e,#1c1b19)"}
+  ];
+
+  const slider = document.getElementById('slider');
+  slider.innerHTML = artists.map((a,i)=>`
+    <div class="artist-card" tabindex="0">
+      <div class="art" style="background:${a.grad}"></div>
+      <span class="idx">${String(i+1).padStart(2,'0')} / ${String(artists.length).padStart(2,'0')}</span>
+      <span class="genre">${a.genre}</span>
+      <div class="meta">
+        <h3>${a.name}</h3>
+        <p>Artist Page &#8594; Coming Online</p>
+      </div>
+    </div>
+  `).join('');
+
+  // drag-to-scroll
+  let isDown = false, startX, scrollLeft;
+  slider.addEventListener('mousedown', e=>{
+    isDown = true; slider.classList.add('dragging');
+    startX = e.pageX - slider.offsetLeft; scrollLeft = slider.scrollLeft;
+  });
+  ['mouseleave','mouseup'].forEach(evt=>{
+    slider.addEventListener(evt, ()=>{ isDown=false; slider.classList.remove('dragging'); });
+  });
+  slider.addEventListener('mousemove', e=>{
+    if(!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - slider.offsetLeft;
+    slider.scrollLeft = scrollLeft - (x - startX) * 1.4;
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', ()=>{
+    slider.scrollBy({left:-320, behavior:'smooth'});
+  });
+  document.getElementById('nextBtn').addEventListener('click', ()=>{
+    slider.scrollBy({left:320, behavior:'smooth'});
+  });
+
+  // ---------- GALLERY DATA ----------
+  const galleryItems = [
+    {title:"Novaline — Rollout", tag:"Music", cat:"music", grad:"linear-gradient(160deg,#ff3b1f,#3a1c14)", wide:true},
+    {title:"Kilo Static — Press Run", tag:"Music", cat:"music", grad:"linear-gradient(160deg,#2b2b2b,#0a0a0a)"},
+    {title:"Field Signal x A24", tag:"Brand", cat:"brand", grad:"linear-gradient(160deg,#c9c5b8,#3a3835)"},
+    {title:"Community Wall — LA", tag:"Culture", cat:"culture", grad:"linear-gradient(160deg,#1c1b19,#ff3b1f)"},
+    {title:"Devane — Fan Activation", tag:"Music", cat:"music", grad:"linear-gradient(160deg,#8b877e,#1c1b19)"},
+    {title:"Marrow — Radio Push", tag:"Music", cat:"music", grad:"linear-gradient(160deg,#3a3835,#0a0a0a)", wide:true},
+    {title:"Street Team — NY", tag:"Culture", cat:"culture", grad:"linear-gradient(160deg,#0a0a0a,#ff3b1f)"},
+    {title:"Low Season — Visual ID", tag:"Brand", cat:"brand", grad:"linear-gradient(160deg,#ff3b1f,#8b877e)"}
+  ];
+
+  const grid = document.getElementById('galleryGrid');
+  function renderGallery(filter){
+    const items = galleryItems.filter(g => filter === 'all' || g.cat === filter);
+    grid.innerHTML = items.map(g => `
+      <div class="gallery-item ${g.wide ? 'wide' : ''}">
+        <div class="art" style="background:${g.grad}"></div>
+        <span class="tag">${g.tag}</span>
+        <div class="label">
+          <h4>${g.title}</h4>
+          <p>Case Study &#8594; Coming Online</p>
+        </div>
+      </div>
+    `).join('');
+  }
+  renderGallery('all');
+
+  document.querySelectorAll('.filter-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGallery(btn.dataset.filter);
+    });
+  });
+
+  // ---------- CONTACT FORM ----------
+  const form = document.getElementById('contactForm');
+  const note = document.getElementById('formNote');
+  form.addEventListener('submit', e=>{
+    e.preventDefault();
+    note.classList.add('show');
+    setTimeout(()=> note.classList.remove('show'), 5000);
+  });
+
+})();
+</script>
+
+</body>
+</html>
